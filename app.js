@@ -413,7 +413,15 @@ function onPeer(m) {
   if (R.peer && R.peer.id !== m.id) { if (R.host && !m.bye) R.link.send({ host: true, full: m.id }); return; }
   if (m.full) { if (m.full === myId) { toast('이미 두 명이 있는 방입니다'); quitRoom(); } return; }
   if (!R.host && m.to && m.to !== myId) return; // 방 주인이 다른 사람과 두는 중
-  if (m.bye) { if (R.peer) { toast(R.peer.nick + ' 님이 나갔습니다'); leaveRoom(); goHome(); } return; }
+  if (m.bye) {
+    if (!R.peer) return;
+    // 마지막 수를 아직 보여 주는 중이면 끝난 뒤에 처리합니다.
+    if (G && !G.over && (G.busy || G.n < R.game.moves.length)) { const me = R; setTimeout(() => { if (R === me) onPeer(m); }, 400); return; }
+    toast(R.peer.nick + ' 님이 나갔습니다');
+    leaveRoom();
+    if (G && G.over) drawAgain(); else goHome(); // 끝난 판이면 결과는 계속 볼 수 있게 둡니다.
+    return;
+  }
   const first = !R.peer;
   R.peer = { id: m.id, nick: String(m.nick || '친구').slice(0, 8), seen: Date.now() };
   R.peerAgain = m.again || 0;
@@ -441,7 +449,9 @@ function rematch() {
 }
 function drawAgain() {
   const el = $('againMsg');
-  if (!el || !R || !R.game) return;
+  if (!el) return;
+  if (!R) { el.hidden = false; el.textContent = '상대가 나갔습니다'; $('again').hidden = true; return; }
+  if (!R.game) return;
   const want = R.game.no + 1, me = R.again === want, foe = R.peerAgain === want;
   el.hidden = !me && !foe;
   el.textContent = me ? '상대의 수락을 기다리고 있습니다' : `${R.peer.nick} 님이 한 판 더 하자고 합니다`;
