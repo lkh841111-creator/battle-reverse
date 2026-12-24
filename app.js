@@ -84,13 +84,13 @@ async function statsView() {
   const close = '<button class="btn main" id="ok">닫기</button>';
   dialog(`<h2>전체 승률</h2><p id="stWait">불러오는 중입니다</p>${close}`, closeDialog);
   $('ok').onclick = closeDialog;
-  const t = await BRStats.load(LEVELS.map(l => l.id));
+  const t = await BRStats.load(LEVELS.map(l => l.stat || l.id));
   if (!$('stWait')) return; // 그 사이 창을 닫음
   if (t.error) {
     $('stWait').textContent = t.error === 'off' ? '전체 승률은 정식 주소에서 볼 수 있습니다' : '불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요';
     return;
   }
-  const rows = LEVELS.map(l => { const v = t.levels[l.id]; return { ...v, name: l.name, n: v.w + v.l + v.d }; });
+  const rows = LEVELS.map(l => { const v = t.levels[l.stat || l.id] || { w: 0, l: 0, d: 0, p: 0 }; return { ...v, name: l.name, n: v.w + v.l + v.d }; });
   const n = rows.reduce((a, r) => a + r.n, 0), w = rows.reduce((a, r) => a + r.w, 0), num = v => v.toLocaleString('ko-KR');
   const rate = (a, b) => (b ? Math.round(a / b * 100) + '%' : '-');
   dialog(`<h2>전체 승률</h2>
@@ -296,7 +296,7 @@ function finish(why) {
   for (const p of [1, 2]) $('card' + p).classList.remove('turn');
   $('clock').classList.remove('low');
   const d = g.hp[g.my] - g.hp[foe], res = d > 0 ? 0 : d < 0 ? 1 : 2;
-  if (!g.net) { const id = LEVELS[g.level].id, r = record[id] = record[id] || [0, 0, 0]; r[res]++; store.set('record', record); BRStats.add(id, res); }
+  if (!g.net) { const id = LEVELS[g.level].id, r = record[id] = record[id] || [0, 0, 0]; r[res]++; store.set('record', record); BRStats.add(LEVELS[g.level].stat || id, res); }
   setFace(g.my, ['happy', 'hurt', 'idle'][res]); setFace(foe, ['hurt', 'happy', 'idle'][res]);
   $('msg').textContent = '게임 종료';
   const note = why === 'hp' ? 'HP가 0이 되었습니다' : why === 'time' ? '제한시간 15분이 끝났습니다' : '더 둘 곳이 없습니다';

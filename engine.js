@@ -373,13 +373,14 @@
    * random : 아무 데나 두는 확률
    * greedy : 눈앞의 데미지만 보는 확률 (초보가 흔히 하는 실수라 오히려 약합니다)
    * depth  : 미리 읽는 수, noise: 평가 흔들림(HP 단위)
+   * stat   : 전체 승률 집계 이름. 난이도를 크게 바꾸면 이전 기록과 섞이지 않게 새 이름을 씁니다
    * solve  : 남은 빈칸이 이 값 이하이면 끝까지 계산, time: 수당 생각 시간 상한(ms)
    */
   const LEVELS = [
     { id: 'veryeasy', name: 'Very Easy', blunder: 0.4, random: 0.4, greedy: 0.2, depth: 1, noise: 600, solve: 0, time: 500 },
     { id: 'easy', name: 'Easy', blunder: 0, random: 0.35, greedy: 0.25, depth: 1, noise: 500, solve: 0, time: 500 },
     { id: 'medium', name: 'Medium', blunder: 0, random: 0, greedy: 0.15, depth: 2, noise: 220, solve: 0, time: 500 },
-    { id: 'hard', name: 'Hard', blunder: 0, random: 0, greedy: 0, depth: 4, noise: 0, solve: 10, time: 1200 },
+    { id: 'hard', stat: 'hard-v2', name: 'Hard', blunder: 0, random: 0, greedy: 0, depth: 3, noise: 190, solve: 8, time: 1200 },
     { id: 'veryhard', name: 'Very Hard', blunder: 0, random: 0, greedy: 0, depth: 40, noise: 0, solve: 20, time: 2500 },
   ];
 
@@ -406,7 +407,7 @@
     const S = new Searcher(cells, hp[1], hp[2]);
     const byOrder = S.order.filter(s => legal.some(m => m.s === s));
 
-    if (L.noise) {
+    if (L.noise && S.empties > L.solve) {
       const res = S.root(side, L.depth, byOrder, true);
       if (blunder) return { s: res[res.length - 1].s, depth: L.depth };
       for (const m of res) m.v += (rand() + rand() - 1) * L.noise;
