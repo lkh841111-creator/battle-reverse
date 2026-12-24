@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>배틀 리버스</title>
+<meta name="claude:search" content="돌을 뒤집어 상대 HP를 깎는 8x8 대전 보드게임. 판마다 무작위 5칸이 막히고, 다섯 단계 AI와 겨루거나 방 번호로 친구와 온라인 대전을 한다. 갈색 격자판에 빨간 잎 타일과 노란 곰 타일이 놓이는 휴대폰용 화면. 리버시, 오델로, 오셀로 변형 게임.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#3a2618">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="배틀 리버스">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/192.png">
+<link rel="apple-touch-icon" href="icons/180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a6b"/><stop offset="1" stop-color="#ef2f2c"/></linearGradient>
+    <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe04f"/><stop offset="1" stop-color="#fbb91c"/></linearGradient>
+    <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f9fe0"/><stop offset=".62" stop-color="#b9ecf5"/><stop offset="1" stop-color="#e9f8d9"/></linearGradient>
+    <linearGradient id="gHill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5d84a"/><stop offset="1" stop-color="#4d9a2c"/></linearGradient>
+    <linearGradient id="gHill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc48f"/><stop offset="1" stop-color="#58a878"/></linearGradient>
+    <linearGradient id="gLogo" x1="0" y1="0" x2="0" y2="1"><stop offset=".15" stop-color="#fff27a"/><stop offset=".55" stop-color="#ffc21c"/><stop offset="1" stop-color="#ff8a12"/></linearGradient>
+    <radialGradient id="gCap" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#ffb648"/><stop offset="1" stop-color="#ea6a16"/></radialGradient>
+
+    <symbol id="tile-1" viewBox="0 0 48 48">
+      <rect x="1" y="2" width="46" height="45" rx="9" fill="#a5140f"/><rect x="1" y="1" width="46" height="41" rx="9" fill="url(#gRed)"/>
+      <rect x="2.2" y="2.2" width="43.6" height="38.6" rx="8" fill="none" stroke="#ffb0a0" stroke-opacity=".75" stroke-width="1.6"/>
+      <path d="M11 32C9 19 18 10 37 10c1 17-8 26-21 23l-4 4-2-2z" fill="#4f8f1b"/><path d="M12 30.5C10.5 19 19 11 36 11c.6 15-7.5 23-20 20.500l-4 4-1.5-1.500z" fill="#a9d93f"/>
+      <path d="M12 35C18 27 25 20 32 15M19 27l.5-7M24.5 21.800l7 1.2" stroke="#6aa526" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <ellipse cx="11" cy="8.5" rx="6" ry="3.2" fill="#fff" opacity=".8" transform="rotate(-22 11 8.5)"/>
+    </symbol>
+    <symbol id="tile-2" viewBox="0 0 48 48">
+      <rect x="1" y="2" width="46" height="45" rx="9" fill="#c26d05"/><rect x="1" y="1" width="46" height="41" rx="9" fill="url(#gGold)"/>
+      <rect x="2.2" y="2.2" width="43.6" height="38.6" rx="8" fill="none" stroke="#fff6b0" stroke-opacity=".85" stroke-width="1.6"/>
+      <g fill="#dc8407"><circle cx="14" cy="13.5" r="5.5"/><circle cx="34" cy="13.5" r="5.5"/><ellipse cx="24" cy="23" rx="14" ry="12.5"/></g>
+      <circle cx="14" cy="13.5" r="2.6" fill="#ffd061"/><circle cx="34" cy="13.5" r="2.6" fill="#ffd061"/>
+      <ellipse cx="24" cy="27.5" rx="7" ry="5" fill="#ffe7a6"/><ellipse cx="24" cy="25.3" rx="2.6" ry="1.8" fill="#6b3a05"/>
+      <circle cx="17.5" cy="21" r="1.7" fill="#5a3104"/><circle cx="30.5" cy="21" r="1.7" fill="#5a3104"/>
+      <ellipse cx="9" cy="6" rx="4" ry="2" fill="#fff" opacity=".75" transform="rotate(-22 9 6)"/>
+    </symbol>
+
+    <!-- 직접 그린 캐릭터: 단풍(여우 아이) / 꿀곰(곰 모자 아이) -->
+    <symbol id="chr-1" viewBox="0 0 120 120">
+      <path d="M84 98c24 2 34-14 28-30-3 7-9 6-13 8-9 4-15 10-15 22z" fill="#d9481f"/><path d="M112 68c4 11 0 20-9 25-1-8 2-12 9-25z" fill="#fff1da"/>
+      <path d="M40 78h40l9 32c-14 6-44 6-58 0z" fill="#6f9a2c"/><path d="M40 78h40l3 11c-14 6-32 6-46 0z" fill="#8fbd3e"/>
+      <path d="M54 88h12l2 24H52z" fill="#f7dfb2"/><path d="M52 112h16v5H52z" fill="#7c4a24"/>
+      <path d="M24 44 18 8l27 18zM96 44l6-36-27 18z" fill="#b92f1b"/><path d="M28 34 24 17l13 9zM92 34l4-17-13 9z" fill="#ffd9b0"/>
+      <path d="M52 20C44 6 54 0 60 4c7-5 16 2 8 16z" fill="#d23a20"/><path d="M50 18h20v5H50z" fill="#8fbd3e"/>
+      <path d="M17 56c0-26 18-39 43-39s43 13 43 39c0 10-3 17-8 22l-6-8H31l-6 8c-5-5-8-12-8-22z" fill="#c9341d"/>
+      <path d="M28 58c0-14 12-20 32-20s32 6 32 20c0 17-13 27-32 27S28 75 28 58z" fill="#ffe3c4"/>
+      <path d="M26 56c2-16 10-24 20-26l-4 13 13-14-1 13 12-13 2 13 9-11 3 12 8-5c4 5 6 11 6 18l-10-9-9 4-6-7-10 8-6-8-9 9-6-6z" fill="#d9401f"/>
+      <ellipse cx="36" cy="70" rx="5" ry="3" fill="#ff9d86" opacity=".7"/><ellipse cx="84" cy="70" rx="5" ry="3" fill="#ff9d86" opacity=".7"/>
+    </symbol>
+    <symbol id="chr-2" viewBox="0 0 120 120">
+      <path d="M38 80h44l8 30c-14 6-46 6-60 0z" fill="#8a5a2d"/><path d="M46 90h28v22H46z" fill="#e9c98f"/>
+      <path d="M34 80c14 9 38 9 52 0l4 9c-16 10-44 10-60 0z" fill="#e23b2c"/><path d="M72 88l12 0 3 20-11-3z" fill="#c42c20"/>
+      <circle cx="26" cy="24" r="15" fill="#8a5a2d"/><circle cx="94" cy="24" r="15" fill="#8a5a2d"/><circle cx="26" cy="24" r="8" fill="#e9b978"/><circle cx="94" cy="24" r="8" fill="#e9b978"/>
+      <path d="M14 56C14 28 34 12 60 12s46 16 46 44c0 20-18 32-46 32S14 76 14 56z" fill="#a66e38"/>
+      <ellipse cx="60" cy="27" rx="13" ry="8" fill="#e9c08a"/><ellipse cx="60" cy="24" rx="4.5" ry="3" fill="#4a2a12"/><circle cx="42" cy="25" r="3" fill="#4a2a12"/><circle cx="78" cy="25" r="3" fill="#4a2a12"/>
+      <path d="M28 60c0-14 12-22 32-22s32 8 32 22c0 16-13 25-32 25S28 76 28 60z" fill="#ffe3c4"/>
+      <path d="M28 60c0-14 12-22 32-22s32 8 32 22l-7-10-8 3-6-6-9 7-9-7-8 7-8-4z" fill="#f2b632"/>
+      <ellipse cx="36" cy="72" rx="5" ry="3" fill="#ff9d86" opacity=".7"/><ellipse cx="84" cy="72" rx="5" ry="3" fill="#ff9d86" opacity=".7"/>
+    </symbol>
+    <symbol id="face-idle" viewBox="0 0 120 120"><g fill="#3b1d12"><ellipse cx="46" cy="62" rx="4.6" ry="6.5"/><ellipse cx="74" cy="62" rx="4.6" ry="6.5"/></g><circle cx="47.8" cy="59.5" r="1.8" fill="#fff"/><circle cx="75.8" cy="59.5" r="1.8" fill="#fff"/><path d="M55 73q5 4 10 0" stroke="#8b3a22" stroke-width="2.5" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="face-hurt" viewBox="0 0 120 120"><path d="M40 57l10 5-10 5M80 57l-10 5 10 5" stroke="#3b1d12" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="60" cy="75" rx="5" ry="4" fill="#8b3a22"/></symbol>
+    <symbol id="face-happy" viewBox="0 0 120 120"><path d="M40 64q6-9 12 0M68 64q6-9 12 0" stroke="#3b1d12" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M53 70h14q-1 9-7 9t-7-9z" fill="#8b3a22"/></symbol>
+
+    <symbol id="shroom" viewBox="0 0 60 60"><path d="M22 30h16l3 26q-11 5-22 0z" fill="#f4e2bd"/><path d="M33 30h5l3 26q-4 2-8 2z" fill="#d9bf8d"/><path d="M4 32C4 14 16 4 30 4s26 10 26 28c-14 6-38 6-52 0z" fill="url(#gCap)"/><g fill="#fff3c9"><ellipse cx="20" cy="17" rx="6" ry="5"/><ellipse cx="41" cy="20" rx="5" ry="6"/><ellipse cx="30" cy="30" rx="5" ry="2.6"/></g></symbol>
+    <symbol id="tree" viewBox="0 0 80 100"><path d="M35 56h10l3 42H32z" fill="#8a5a2d"/><circle cx="40" cy="30" r="27" fill="#5eae33"/><circle cx="20" cy="44" r="18" fill="#4f9c2b"/><circle cx="60" cy="44" r="18" fill="#4a942a"/><circle cx="33" cy="23" r="15" fill="#8fd24a"/><circle cx="19" cy="39" r="8" fill="#7cc23f"/></symbol>
+    <symbol id="cloud" viewBox="0 0 120 50"><path d="M18 46a15 15 0 0 1 2-29 22 22 0 0 1 40-7 17 17 0 0 1 27 8 14 14 0 0 1 14 28z" fill="#fff"/></symbol>
+  </defs>
+</svg>
+
+<div id="app">
+  <!-- 홈 -->
+  <section id="home" class="screen">
+    <svg class="scene" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect y="-400" width="390" height="1244" fill="#3f9fe0"/><rect x="-600" width="1590" height="844" fill="url(#gSky)"/>
+      <g class="drift"><use href="#cloud" x="20" y="96" width="120" height="50" opacity=".9"/><use href="#cloud" x="250" y="60" width="150" height="62" opacity=".85"/><use href="#cloud" x="190" y="250" width="90" height="38" opacity=".6"/></g>
+      <path d="M-600 470Q-300 380 0 430T200 400T420 440T990 400V844H-600z" fill="#9fd6c4"/>
+      <path d="M-600 520Q-200 430 60 480T330 460T990 500V844H-600z" fill="url(#gHill2)"/>
+      <use href="#tree" x="-18" y="380" width="110" height="138"/><use href="#tree" x="312" y="372" width="104" height="130"/>
+      <path d="M-600 560Q-200 470 100 512T400 494T990 540V844H-600z" fill="url(#gHill)"/>
+      <use href="#shroom" x="26" y="462" width="54" height="54"/><use href="#shroom" x="70" y="488" width="30" height="30"/><use href="#shroom" x="318" y="462" width="46" height="46"/>
+      <path d="M-600 660Q0 600 200 632T990 640V844H-600z" fill="#6b4528"/><path d="M-600 652Q0 592 200 624T990 632v14Q400 610 200 638T-600 668z" fill="#7cc23f"/>
+    </svg>
+    <div class="box home">
+      <header>
+        <svg class="logo" viewBox="0 0 330 124" role="img" aria-label="배틀 리버스">
+          <g text-anchor="middle" font-family="Jua,sans-serif" font-size="68">
+            <text x="165" y="82" stroke="#fff" stroke-width="24" stroke-linejoin="round">배틀 리버스</text>
+            <text x="165" y="86" fill="#5a2a0c" stroke="#5a2a0c" stroke-width="15" stroke-linejoin="round">배틀 리버스</text>
+            <text x="165" y="82" fill="url(#gLogo)" stroke="#7a3a0e" stroke-width="2">배틀 리버스</text></g>
+          <use href="#tile-1" x="4" y="2" width="38" height="38" transform="rotate(-14 23 21)"/><use href="#tile-2" x="288" y="88" width="34" height="34" transform="rotate(12 305 105)"/>
+        </svg>
+        <div class="duo"><svg viewBox="0 0 120 120"><use href="#chr-1"/><use href="#face-happy"/></svg><svg viewBox="0 0 120 120"><use href="#chr-2"/><use href="#face-happy"/></svg></div>
+      </header>
+      <div class="panel">
+        <div class="levels" id="levels" role="radiogroup" aria-label="난이도"></div>
+        <div class="seg" id="sides" role="radiogroup" aria-label="내 돌">
+          <button data-v="1"><svg viewBox="0 0 48 48"><use href="#tile-1"/></svg>선공</button><button data-v="0">랜덤</button><button data-v="2"><svg viewBox="0 0 48 48"><use href="#tile-2"/></svg>후공</button>
+        </div>
+        <button class="btn main" id="start">게임 시작</button>
+        <button class="btn sky" id="resume" hidden>이어하기</button>
+        <div class="row"><button class="btn green" id="online">친구 대전</button><button class="btn wood" id="help">게임 방법</button><button class="round" id="hSound" aria-label="소리 켜기 끄기"></button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 게임 -->
+  <section id="play" class="screen" hidden>
+    <div class="box play">
+      <div class="top"><button class="round" id="menuBtn" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button><div id="mode"></div><button class="round" id="gSound" aria-label="소리 켜기 끄기"></button></div>
+      <div class="bars"><div class="bar l"><i id="lag1"></i><b id="bar1"></b></div><div class="clock" id="clock"></div><div class="bar r"><i id="lag2"></i><b id="bar2"></b></div></div>
+      <div class="card c1" id="card1"><div class="face"><svg viewBox="0 0 120 120"><use href="#chr-1"/><use class="f" href="#face-idle"/></svg></div><div class="info"><span class="nm" id="nm1"></span><small>HP</small><strong id="hp1">10000</strong></div><div class="bubble" id="bub1"></div></div>
+      <div class="card c2" id="card2"><div class="face"><svg viewBox="0 0 120 120"><use href="#chr-2"/><use class="f" href="#face-idle"/></svg></div><div class="info"><span class="nm" id="nm2"></span><small>HP</small><strong id="hp2">10000</strong></div><div class="bubble" id="bub2"></div></div>
+      <div class="frame"><div class="board" id="board"></div><div class="shout" id="shout"></div></div>
+      <div class="foot"><p id="msg" aria-live="polite"></p><div class="emo" id="emo" hidden></div></div>
+    </div>
+  </section>
+
+  <!-- 창 -->
+  <div id="dim" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+  <div id="toast" role="status"></div>
+</div>
+<script src="engine.js"></script>
+<script src="net.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
