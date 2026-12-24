@@ -1,5 +1,5 @@
 // 인터넷이 되면 항상 최신 파일을, 안 되면 저장해 둔 파일을 씁니다.
-const CACHE = 'battle-reverse-v5';
+const CACHE = 'battle-reverse-v6';
 const FILES = ['./', 'index.html', 'style.css', 'engine.js', 'net.js', 'stats.js', 'app.js', 'worker.js', 'jua.woff2', 'manifest.webmanifest', 'icons/180.png', 'icons/192.png', 'icons/512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()

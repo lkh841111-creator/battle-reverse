@@ -380,8 +380,8 @@
     { id: 'veryeasy', name: 'Very Easy', blunder: 0.4, random: 0.4, greedy: 0.2, depth: 1, noise: 600, solve: 0, time: 500 },
     { id: 'easy', name: 'Easy', blunder: 0, random: 0.35, greedy: 0.25, depth: 1, noise: 500, solve: 0, time: 500 },
     { id: 'medium', name: 'Medium', blunder: 0, random: 0, greedy: 0.15, depth: 2, noise: 220, solve: 0, time: 500 },
-    { id: 'hard', stat: 'hard-v2', name: 'Hard', blunder: 0, random: 0, greedy: 0, depth: 3, noise: 190, solve: 8, time: 1200 },
-    { id: 'veryhard', name: 'Very Hard', blunder: 0, random: 0, greedy: 0, depth: 40, noise: 0, solve: 20, time: 2500 },
+    { id: 'hard', stat: 'hard-v3', name: 'Hard', blunder: 0, random: 0, greedy: 0, depth: 2, noise: 220, solve: 6, time: 1200 },
+    { id: 'veryhard', stat: 'veryhard-v2', name: 'Very Hard', blunder: 0, random: 0, greedy: 0, depth: 3, noise: 190, solve: 8, time: 1200 },
   ];
 
   function chooseMove(state, level, opt) {
