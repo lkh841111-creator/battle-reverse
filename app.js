@@ -4,6 +4,7 @@ const $ = id => document.getElementById(id);
 const { RED, GOLD, HOLE, MAX_HP, LEVELS } = BR;
 const TURN_TIME = 20;          // 한 수 제한시간(초)
 const GAME_TIME = 15 * 60;     // 한 판 제한시간(초)
+const UNDOS = 3;               // AI 대전에서 한 판에 무를 수 있는 횟수
 const NAMES = ['', '단풍', '꿀곰'];
 const LEVEL_KO = ['아주 쉬움', '쉬움', '보통', '어려움', '아주 어려움'];
 const EMOTES = ['ㅋㅋㅋ', '헉!', '빨리~', 'GG'];
@@ -70,7 +71,8 @@ function rules(back) {
     <li>내 돌 사이에 낀 상대 돌은 모두 내 돌이 되고, 그만큼 상대 HP가 깎입니다.</li>
     <li>판마다 무작위 5칸이 막혀 있습니다. 놓을 수도, 넘어갈 수도 없습니다.</li>
     <li>상대 HP를 0으로 만들면 승리합니다. 둘 다 둘 곳이 없으면 HP가 많은 쪽이 이깁니다.</li>
-    <li>${TURN_TIME}초 안에 두지 않으면 자동으로 놓입니다.</li></ol>
+    <li>${TURN_TIME}초 안에 두지 않으면 자동으로 놓입니다.</li>
+    <li>AI 대전에서는 한 판에 ${UNDOS}번까지 수를 무를 수 있습니다.</li></ol>
     <p>한 번에 뒤집은 개수와 데미지</p>
     <div class="dt">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<span>${n}개${n === 8 ? '~' : ''}<b>${BR.damage(n)}</b></span>`).join('')}</div>
     <button class="btn main" id="ok">확인</button>`, back);
@@ -141,7 +143,21 @@ function drawAll() {
     setFace(p, 'idle'); $('card' + p).classList.remove('turn');
   }
   $('emo').hidden = !G.net;
+  drawUndo();
 }
+// 무르기: AI 대전에서 판당 UNDOS회. 내 마지막 수와 그 뒤 AI의 수를 함께 되돌립니다.
+function drawUndo() {
+  const b = $('undo');
+  b.hidden = G.net || G.over;
+  b.textContent = `무르기 ${G.undos}`;
+  b.disabled = !G.undos || !G.back.length || G.busy || G.side !== G.my;
+}
+$('undo').onclick = () => {
+  if (!G || G.net || G.over || G.busy || !G.undos || !G.back.length || G.side !== G.my) return;
+  Object.assign(G, G.back.pop());
+  G.undos--;
+  sfx('tap'); drawAll(); nextTurn();
+};
 
 // ---------- 진행 ----------
 /* G: { net, level, my, cells, hp, side, n(둔 수), last, over, left(수 남은 시간), total(판 남은 시간), busy } */
@@ -153,12 +169,12 @@ function startAI() {
 }
 function resumeAI(g) { if (g) begin(g); }
 function begin(g) {
-  G = Object.assign(g, { over: false, busy: false, left: TURN_TIME });
+  G = Object.assign({ back: [], undos: UNDOS }, g, { over: false, busy: false, left: TURN_TIME });
   closeDialog(); show('play'); drawAll(); drawClock(TURN_TIME); nextTurn();
 }
 function saveGame() {
   if (G.net) return;
-  store.set('game', G.over ? null : { net: false, level: G.level, my: G.my, cells: G.cells, hp: G.hp, side: G.side, n: G.n, last: G.last, total: G.total });
+  store.set('game', G.over ? null : { net: false, level: G.level, my: G.my, cells: G.cells, hp: G.hp, side: G.side, n: G.n, last: G.last, total: G.total, back: G.back, undos: G.undos });
 }
 
 async function nextTurn() {
@@ -178,7 +194,7 @@ async function nextTurn() {
   const mine = g.side === g.my;
   for (const p of [1, 2]) $('card' + p).classList.toggle('turn', p === g.side);
   if (g.net && pump()) return;
-  drawHints(mine);
+  drawHints(mine); drawUndo();
   $('msg').textContent = mine ? '내 차례입니다' : g.net ? '상대 차례입니다' : 'AI가 생각하고 있습니다';
   if (!mine && !g.net) {
     const t = performance.now();
@@ -197,6 +213,10 @@ function tapCell(s) {
 // 내 수를 확정합니다. 온라인이면 상대에게도 보냅니다.
 function commit(s) {
   if (G.net) { R.game.moves.push(s); saveRoom(); R.link.send(packet()); }
+  else {
+    G.back.push({ cells: G.cells.slice(), hp: G.hp.slice(), n: G.n, last: G.last });
+    if (G.back.length > G.undos) G.back.shift();
+  }
   play(s);
 }
 
@@ -204,7 +224,7 @@ async function play(s) {
   const g = G, side = g.side, foe = 3 - side;
   const flips = BR.flipsAt(g.cells, BR.buildRays(g.cells), s, side);
   if (!flips.length) return;
-  g.busy = true; drawHints(false);
+  g.busy = true; drawHints(false); drawUndo();
   const dmg = BR.damage(flips.length), prev = g.last;
   g.cells[s] = side; flips.forEach(t => { g.cells[t] = side; });
   g.hp[foe] = Math.max(0, g.hp[foe] - dmg);
@@ -248,7 +268,7 @@ async function play(s) {
 function finish(why) {
   const g = G, foe = 3 - g.my;
   if (g.over) return;
-  g.over = true; drawHints(false); saveGame();
+  g.over = true; drawHints(false); drawUndo(); saveGame();
   for (const p of [1, 2]) $('card' + p).classList.remove('turn');
   $('clock').classList.remove('low');
   const d = g.hp[g.my] - g.hp[foe], res = d > 0 ? 0 : d < 0 ? 1 : 2;
