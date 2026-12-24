@@ -79,6 +79,29 @@ function rules(back) {
   $('ok').onclick = back;
 }
 
+// ---------- 전체 승률 ----------
+async function statsView() {
+  const close = '<button class="btn main" id="ok">닫기</button>';
+  dialog(`<h2>전체 승률</h2><p id="stWait">불러오는 중입니다</p>${close}`, closeDialog);
+  $('ok').onclick = closeDialog;
+  const t = await BRStats.load(LEVELS.map(l => l.id));
+  if (!$('stWait')) return; // 그 사이 창을 닫음
+  if (t.error) {
+    $('stWait').textContent = t.error === 'off' ? '전체 승률은 정식 주소에서 볼 수 있습니다' : '불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요';
+    return;
+  }
+  const rows = LEVELS.map(l => { const v = t.levels[l.id]; return { ...v, name: l.name, n: v.w + v.l + v.d }; });
+  const n = rows.reduce((a, r) => a + r.n, 0), w = rows.reduce((a, r) => a + r.w, 0), num = v => v.toLocaleString('ko-KR');
+  const rate = (a, b) => (b ? Math.round(a / b * 100) + '%' : '-');
+  dialog(`<h2>전체 승률</h2>
+    <div class="tiles"><span>참여 기기<b>${num(t.players)}</b></span><span>끝낸 판<b>${num(n)}</b></span><span>플레이어 승률<b>${rate(w, n)}</b></span></div>
+    <div class="rates">${rows.map(r => `<div class="${r.n && r.n < 10 ? 'few' : ''}"><span>${r.name}</span><b>${rate(r.w, r.n)}</b>
+      <i><u style="width:${r.n ? r.w / r.n * 100 : 0}%"></u></i>
+      <small>${r.n ? `${num(r.w)}승 ${num(r.l)}패${r.d ? ` ${num(r.d)}무` : ''} · 기기 ${num(r.p)}대${r.n < 10 ? ' · 판이 적어 참고용' : ''}` : '아직 기록이 없습니다'}</small></div>`).join('')}</div>
+    <p class="note">${t.old ? '연결이 안 되어 지난번에 받은 숫자입니다. ' : ''}끝까지 둔 AI 대전만 셉니다.</p>${close}`, closeDialog);
+  $('ok').onclick = closeDialog;
+}
+
 // ---------- 홈 ----------
 function drawHome() {
   $('levels').innerHTML = LEVELS.map((l, i) => {
@@ -95,6 +118,7 @@ $('sides').onclick = e => { const b = e.target.closest('button'); if (b) { conf.
 $('start').onclick = () => { leaveRoom(); startAI(); };
 $('help').onclick = () => rules(closeDialog);
 $('online').onclick = () => lobby();
+$('stats').onclick = () => statsView();
 $('resume').onclick = () => { const room = store.get('room'); if (room) enterRoom(room); else resumeAI(store.get('game')); };
 function show(name) { $('home').hidden = name !== 'home'; $('play').hidden = name !== 'play'; }
 function goHome() { G = null; closeDialog(); drawHome(); show('home'); }
@@ -272,7 +296,7 @@ function finish(why) {
   for (const p of [1, 2]) $('card' + p).classList.remove('turn');
   $('clock').classList.remove('low');
   const d = g.hp[g.my] - g.hp[foe], res = d > 0 ? 0 : d < 0 ? 1 : 2;
-  if (!g.net) { const id = LEVELS[g.level].id, r = record[id] = record[id] || [0, 0, 0]; r[res]++; store.set('record', record); }
+  if (!g.net) { const id = LEVELS[g.level].id, r = record[id] = record[id] || [0, 0, 0]; r[res]++; store.set('record', record); BRStats.add(id, res); }
   setFace(g.my, ['happy', 'hurt', 'idle'][res]); setFace(foe, ['hurt', 'happy', 'idle'][res]);
   $('msg').textContent = '게임 종료';
   const note = why === 'hp' ? 'HP가 0이 되었습니다' : why === 'time' ? '제한시간 15분이 끝났습니다' : '더 둘 곳이 없습니다';
@@ -507,7 +531,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { la
 addEventListener('online', () => { if (R) R.link.wake(); });
 
 // ---------- 시작 ----------
-drawSound(); goHome();
+drawSound(); goHome(); BRStats.importOld(record);
 const inv = /^#room-(\d{6})$/.exec(location.hash);
 if (inv) { try { history.replaceState(null, '', location.pathname); } catch (e) { /* 무시 */ } lobby(inv[1]); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

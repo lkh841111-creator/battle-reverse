@@ -14,6 +14,7 @@
 | engine.js | 규칙과 AI. 난이도는 `LEVELS`에서 조절 |
 | app.js | 화면과 진행, 친구 대전 동기화 |
 | net.js | 공개 MQTT 중계 서버(EMQX, HiveMQ) 통신과 암호화 |
+| stats.js | 전체 플레이어의 난이도별 승패 집계(공개 카운터 Abacus에 숫자만 전송) |
 | sw.js | 오프라인 실행. 파일 목록이 바뀌면 `CACHE` 이름을 올릴 것 |
 
 글꼴은 Jua(OFL, jua-OFL.txt)이며 캐릭터와 타일은 이 게임용으로 직접 그렸습니다. 개인용 팬 제작물로 넥슨과 관련이 없습니다.
